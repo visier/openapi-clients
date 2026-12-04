@@ -5,7 +5,7 @@ info:
   license:
     name: Apache License, Version 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 22222222.99201.3321
+  version: 22222222.99201.3329
 paths:
   /v1/admin/calculation-concepts:
     get:
@@ -1556,7 +1556,7 @@ paths:
       tags:
         - Projects
       summary: Perform an operation on a draft project
-      description: "Perform operations on a draft project. Supported operations:\n * `commitAndPublish`: Commits project changes and publishes the project to production."
+      description: "Perform operations on a draft project. Supported operations:\n * `commitAndPublish`: Commits project changes and publishes the project to production.\n * `commitAndUpdate`: Commits project changes and updates the project to the latest production version. Use this operation to prepare the project for publishing."
       operationId: Projects_RunProjectOperation
       parameters:
         - name: projectId
@@ -24634,6 +24634,13 @@ components:
           allOf:
             - $ref: '#/components/schemas/servicing.ProjectDTO'
           description: The project version that was published to production.
+    servicing.CommitAndUpdateOperationResponseDTO:
+      type: object
+      properties:
+        updatedProject:
+          allOf:
+            - $ref: '#/components/schemas/servicing.ProjectDTO'
+          description: The draft project after the update.
     servicing.CommitDTO:
       type: object
       properties:
@@ -25927,8 +25934,9 @@ components:
           enum:
             - unknown
             - commitAndPublish
+            - commitAndUpdate
           type: string
-          description: "The operation to perform on a draft project. Valid values:\n * `commitAndPublish`: Commits the requesting user's changes and publishes the draft project to production."
+          description: "The operation to perform on a draft project. Valid values:\n * `commitAndPublish`: Commits the requesting user's changes and publishes the draft project to production.\n * `commitAndUpdate`: Commits the requesting user's changes and updates the draft project to the latest production version. Use this operation to prepare the project for publishing."
           format: enum
     servicing.ProjectOperationResponseDTO:
       type: object
@@ -25937,6 +25945,10 @@ components:
           allOf:
             - $ref: '#/components/schemas/servicing.CommitAndPublishOperationResponseDTO'
           description: The result of the `commitAndPublish` operation.
+        commitAndUpdate:
+          allOf:
+            - $ref: '#/components/schemas/servicing.CommitAndUpdateOperationResponseDTO'
+          description: The result of the `commitAndUpdate` operation.
     servicing.PropertyAccessConfigDTO:
       type: object
       properties:
