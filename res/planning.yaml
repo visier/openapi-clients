@@ -5,7 +5,7 @@ info:
   license:
     name: Apache License, Version 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 22222222.99201.3329
+  version: 22222222.99201.3332
 paths:
   /v1/planning/data/events:
     get:
@@ -207,12 +207,137 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/planning.ErrorSummary'
+  /v1alpha/planning/data/plans/{planId}/scenarios/{scenarioId}/cells:
+    get:
+      tags:
+        - PlanDataLoad
+      summary: Download plan data
+      description: 'Download populated plan data as a CSV or JSON Lines file. The file uses the plan schema, with member IDs and
+
+        display names in separate columns. To retrieve the plan schema, see `GET /v1/planning/model/plans/{id}?withSchema=true`.
+
+        To upload downloaded CSV data to a compatible plan, see `PATCH /v1/planning/data/plans/{planId}/scenarios/{scenarioId}/cells`.
+
+
+        <br/>**Note**: <em>This API is in **alpha**. While in alpha, APIs may change in a breaking way without notice; functionality may be removed, and no deprecation notices will be issued. If you are interested in using this API, please contact your Customer Success Manager (CSM).</em>'
+      operationId: PlanDataLoad_PlanDataDownload
+      parameters:
+        - name: planId
+          in: path
+          description: The unique identifier of the plan.
+          required: true
+          schema:
+            type: string
+        - name: scenarioId
+          in: path
+          description: The unique identifier of the plan scenario or snapshot to download data from.
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: planItem
+          in: query
+          description: 'The unique identifier of the plan item to download. Repeat this parameter to select multiple plan items.
+
+            Select accessible, loadable plan items.'
+          required: true
+          style: form
+          explode: true
+          schema:
+            type: array
+            items:
+              type: string
+        - name: periodStart
+          in: query
+          description: 'The inclusive start date for the download. Use a date from the `timePeriods` array in the plan schema.
+
+            If unspecified, the download starts with the first planning period.'
+          schema:
+            type: string
+            format: date
+        - name: periodEnd
+          in: query
+          description: 'The inclusive end date for the download. Use a date from the `timePeriods` array in the plan schema.
+
+            If unspecified, the download ends with the last planning period.'
+          schema:
+            type: string
+            format: date
+        - name: currency
+          in: query
+          description: 'The 3-digit ISO 4217 currency code for the download. If unspecified, values use the source scenario or snapshot''s consolidation currency.
+
+            The API converts currency-dependent values using exchange rates loaded for the plan''s baseline period.'
+          schema:
+            type: string
+        - name: sanitizeFormulas
+          in: query
+          description: 'Whether to sanitize formulas in downloaded CSV values. Defaults to `true`; set to `false` to disable sanitization.
+
+            This parameter has no effect on JSON Lines downloads.'
+          schema:
+            type: boolean
+            default: true
+            example: true
+        - name: TargetTenantID
+          in: header
+          description: Optionally, specify the tenant that you want to execute the API call on. This defines the tenant that you're logged into. If omitted, the request uses the administrating tenant as the login tenant.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 'Streamed download. Default is `text/csv` when no `Accept` header is provided.
+
+            To request CSV and receive JSON error responses, send `Accept: text/csv, application/json`.
+
+            To request JSON Lines and receive JSON error responses, send `Accept: application/jsonlines, application/json`.'
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/jsonlines:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: The request could not be accepted; for example, the plan ID or scenario ID is not a valid UUID, a required plan item is missing, a period bound is not a planning period, or the currency is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/planning.ErrorSummary'
+        '403':
+          description: You do not have permission to view or download data from this plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/planning.ErrorSummary'
+        '404':
+          description: The plan, scenario, snapshot, or plan item does not exist, or is not visible to you.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/planning.ErrorSummary'
+        '406':
+          description: 'The `Accept` header does not allow a supported download format (`text/csv` or `application/jsonlines`).
+
+            Other error responses (400, 403, 404, 413) are returned as 406 if `Accept` does not allow `application/json`, which is required to receive JSON error responses.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/planning.ErrorSummary'
+        '413':
+          description: The download exceeds the configured row or file-size limit. Reduce the download size by narrowing the period range or selecting fewer plan items.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/planning.ErrorSummary'
   /v1/planning/data/plans/{planId}/scenarios/{scenarioId}/cells:
     patch:
       tags:
         - PlanDataLoad
       summary: Upload plan data
-      description: "Send a CSV file to Visier to modify plan data. The file must match the plan schema. To retrieve the plan schema, see `GET /v1/planning/model/plans/{id}?withSchema=true`.\nThe data file must contain the following columns:\n  - `periodId`: Use the `date` values in the `timePeriods` array from the `GET` response as values in this column.\n  - A column for each `id` value in the `planSegmentLevels` object, where the row value is the `id` of the `members` in the `planSegmentLevelMembers` object.\n  - A column for each `id` value in the `planItems` object that you want to modify data for, where the row value is the data value."
+      description: "Send a CSV file to Visier to modify plan data. The file must match the plan schema. To retrieve the plan schema, see `GET /v1/planning/model/plans/{id}?withSchema=true`.\nThe data file must contain the following columns:\n  - `periodId`: Use the `date` values in the `timePeriods` array from the `GET` response as values in this column.\n  - A column for each `id` value in the `planSegmentLevels` object, where the row value is the `id` of the `members` in the `planSegmentLevelMembers` object. \n    If you upload a CSV downloaded from `GET /v1alpha/planning/data/plans/{planId}/scenarios/{scenarioId}/cells`, this method ignores the separate display name columns for plan segment levels.\n  - A column for each `id` value in the `planItems` object that you want to modify data for, where the row value is the data value."
       operationId: PlanDataLoad_PlanDataUpload
       parameters:
         - name: planId
@@ -270,7 +395,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlanDataUploadResponseDTO'
         '400':
-          description: 'The request could not be accepted; for example, the plan ID or scenario ID is not a valid UUID, a query parameter has an unsupported value, the uploaded file is missing or unusable, or the plan is locked.
+          description: 'The request could not be accepted; for example, the plan ID or scenario ID is not a valid UUID, the scenario ID identifies a snapshot, a query parameter has an unsupported value, the uploaded file is missing or unusable, or the plan is locked.
 
             The load did not start, so no rows were inspected.'
           content:
@@ -1270,7 +1395,7 @@ tags:
     description: Manage collaboration projects in your plans, including actions such as consolidating and reopening subplans.
   - name: PlanDataLoad
     x-displayName: Plan Data Load
-    description: Send data directly to your plan's scenario and optionally add or remove rows from your plan.
+    description: Download plan data, send data to your plan's scenario, and optionally add or remove rows from your plan.
   - name: PlanEvents
     x-displayName: Plan Events
     description: Retrieve details about planning events, such as member promotions and row changes.
