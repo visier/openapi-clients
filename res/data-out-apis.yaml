@@ -5,7 +5,7 @@ info:
   license:
     name: Apache License, Version 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 22222222.99201.3329
+  version: 22222222.99201.3332
 paths:
   /v1/data/query/aggregate:
     post:
@@ -2060,6 +2060,21 @@ components:
           type: string
           description: The unique identifier of the connector.
       description: The version information of a connector.
+    dataservices.query.DynamicSubjectMemberSetParameterValueDTO:
+      type: object
+      properties:
+        parameterId:
+          type: string
+          description: The unique identifier of the subject member set parameter.
+        presetSubject:
+          type: string
+          description: The name of a valid preset Subject, for example, Job.
+        qualifyingPath:
+          type: array
+          items:
+            type: string
+          description: "Fully qualified subject-reference symbols from the query Subject to the selected preset Subject.\n For a query on `EmployeeSkills` and `Job` as the selected preset, the qualifying path could be `[\"EmployeeSkills.Employee\", \"Employee.Job\"]`."
+      description: The value for a dynamic subject member set parameter.
     dataservices.query.InternalQueryExecutionOptionsDTO:
       type: object
       properties:
@@ -2621,6 +2636,10 @@ components:
           allOf:
             - $ref: '#/components/schemas/dataservices.query.SubjectMemberSetParameterValueDTO'
           description: A value for a subject member set parameter.
+        dynamicSubjectMemberSetValue:
+          allOf:
+            - $ref: '#/components/schemas/dataservices.query.DynamicSubjectMemberSetParameterValueDTO'
+          description: A value for a dynamic subject member set parameter.
       description: An object that contains parameter values for either member or numeric parameters.
     dataservices.query.QueryPropertyDTO:
       type: object

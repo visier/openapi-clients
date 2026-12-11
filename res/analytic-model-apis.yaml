@@ -5,7 +5,7 @@ info:
   license:
     name: Apache License, Version 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 22222222.99201.3329
+  version: 22222222.99201.3332
 paths:
   /v1/admin/calculation-concepts:
     get:
@@ -2245,6 +2245,11 @@ paths:
         - name: page
           in: query
           description: Sets the results page to return. If unspecified, returns the first 50 results. To get the next 50 results, specify `page=2`.
+          schema:
+            type: string
+        - name: mainPlanId
+          in: query
+          description: Returns plans that belong to the specified main plan ID. To include subplans, set `excludeSubplans=false`. Otherwise, the response includes the main plan only.
           schema:
             type: string
         - name: TargetTenantID
@@ -4978,7 +4983,7 @@ components:
           format: enum
         mainPlanId:
           type: string
-          description: The UUID of the topmost plan in this plan's family. For a main plan, this is the plan's own UUID.
+          description: The unique identifier of the main plan. If the plan has subplans, this value is still the main plan's identifier.
       description: Information about a plan and its scenarios.
     planning.PlanItemDTO:
       type: object

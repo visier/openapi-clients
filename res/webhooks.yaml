@@ -5,7 +5,7 @@ info:
   license:
     name: Apache License, Version 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 22222222.99201.3329
+  version: 22222222.99201.3332
 paths:
   /v1/op/webhooks:
     get:
@@ -292,7 +292,7 @@ components:
           description: Authentication using a username and password.
         accessToken:
           type: string
-          description: Authentication using an access token.
+          description: Authentication using an access token. If `recipientType` is `splunkHec`, this is the Splunk HTTP Event Collector (HEC) token.
       description: The credentials to authenticate calls to the webhook endpoint. Must be one of `basicAuth` or `accessToken`. Not required if your endpoint doesn't have authentication.
     designer.webhook.WebhookDTO:
       type: object
@@ -328,6 +328,13 @@ components:
         displayName:
           type: string
           description: The display name of the webhook.
+        recipientType:
+          enum:
+            - general
+            - splunkHec
+          type: string
+          description: "The type of system that receives the webhook calls. Default is `general`. If unspecified when you update a webhook, the type resets to `general`. Valid values:\n - `general`: A generic HTTPS endpoint that receives the standard Visier webhook JSON payload.\n - `splunkHec`: A Splunk HTTP Event Collector (HEC) endpoint. Only the `auditEvent` event type is supported. The `targetUrl` can't include a port, so use an HEC endpoint on port 443. The default HEC port, 8088, isn't supported. Splunk doesn't deduplicate events. Use the `eventId` field to deduplicate events that are delivered more than once."
+          format: enum
       description: Information about the webhook, such as its URL, active status, and event types to listen for.
     designer.webhook.WebhookEventTypeDTO:
       type: object
