@@ -5,7 +5,7 @@ info:
   license:
     name: Apache License, Version 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
-  version: 22222222.99201.3332
+  version: 22222222.99201.3358
 paths:
   /v1/api/pgp-keys:
     get:
@@ -3797,6 +3797,17 @@ components:
         omitSchemaPrefix:
           type: boolean
           description: "If `true`, the table object name doesn't include the schema, database, or share. Extraction fails if two tables have the same name.\n If `false`, the table object name includes the schema and the database or share; for example, `database_schema_table`. Default is `false` on create. If unspecified on update, the stored value doesn't change."
+        dataProviderSettings:
+          allOf:
+            - $ref: '#/components/schemas/designer.DataProviderSettingsDTO'
+          description: Settings that only some data providers support. If unspecified on update, the stored settings don't change.
+    designer.DataProviderSettingsDTO:
+      type: object
+      properties:
+        useQueryIdChangeTracking:
+          type: boolean
+          description: "Supported by: `SnowflakeV2`.\n If `true`, extraction tracks changes with Snowflake query IDs instead of `SYSTEM$LAST_CHANGE_COMMIT_TIME`.\n If `false`, extraction uses `SYSTEM$LAST_CHANGE_COMMIT_TIME`. Default is `true` on create, and `false` for credentials that predate this setting.\n Changing this setting restates each table once on its next extraction."
+      description: "Settings that only some data providers support. Each field lists the data providers that support it.\n The server rejects a setting that is set for a credential whose data provider doesn't support it.\n If a field is unspecified on update, its stored value doesn't change."
     designer.DatabricksAuthParamsDTO:
       type: object
       properties:
@@ -4419,6 +4430,10 @@ components:
         omitSchemaPrefix:
           type: boolean
           description: "If `true`, the table object name doesn't include the schema, database, or share. Extraction fails if two tables have the same name.\n If `false`, the table object name includes the schema and the database or share; for example, `database_schema_table`. If unspecified, the stored value doesn't change."
+        dataProviderSettings:
+          allOf:
+            - $ref: '#/components/schemas/designer.DataProviderSettingsDTO'
+          description: "Settings that only some data providers support. If unspecified, the stored settings don't change.\n The server rejects a setting that the credential's data provider doesn't support."
     designer.VivaGlintAuthParamsDTO:
       type: object
       properties:
